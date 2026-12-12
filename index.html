@@ -276,7 +276,7 @@ body.gtw #pw,body.gtw #ad{visibility:hidden}
 .ad-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .ad-b button{font:inherit;font-size:13px;font-weight:600;border:1px solid #1f3a5f;background:#1f3a5f;color:#fff;border-radius:10px;padding:7px 12px;cursor:pointer}
 .ad-b button.o{background:transparent;color:inherit;border-color:#b9c4d4}
-#pwp{display:none;position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:2900;cursor:pointer;max-width:420px;margin:0 auto;background:#1f3a5f;color:#fff;font:13px/1.35 system-ui,sans-serif;text-align:center;padding:10px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#pwp{display:none;position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:2990;cursor:pointer;max-width:420px;margin:0 auto;background:#1f3a5f;color:#fff;font:13px/1.35 system-ui,sans-serif;text-align:center;padding:10px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 @media (prefers-color-scheme:dark){#pw,#ad{background:#0b0f16;color:#f2f5fa}#pw .bx,#ad .bx{background:#19212d;border-color:#3a4a62}#pw input,#ad input,#ad select{background:#10151d;color:#f2f5fa;border-color:#3a4a62}.pw-pl button{background:#19212d;border-color:#3a4a62}.pw-pl button.on{background:#8fb4ea;border-color:#8fb4ea;color:#0b0f16}.pw-go{background:#8fb4ea;color:#0b0f16}.pw-go.w{background:#1dc8f2;color:#00263a}.pw-lk{color:#8fb4ea}.ad-c{border-color:#3a4a62}.ad-b button{background:#8fb4ea;border-color:#8fb4ea;color:#0b0f16}.ad-b button.o{background:transparent;color:inherit;border-color:#3a4a62}}
 @media print{#pw,#ad,#pwp{display:none!important}}
 </style>
@@ -312,7 +312,7 @@ var PAY={
 admin:"ZEvTQO1JjXWzSxd4pHs8JLlZPee2",
 contact:"221782313627",
 essai:5,
-grace:{avant:"2026-12-13T00:00:00Z",jusqu:"2026-12-28T23:59:59Z"},
+grace:{avant:"2026-12-12T13:00:00Z",jusqu:"2026-12-28T23:59:59Z"},
 mensuel:{prix:"1 000 FCFA",montant:1000,lien:"https://koparexpress.com/apps/collectes/kuy7i1ik3r"},
 trimestre:{prix:"3 000 FCFA",montant:3000,lien:"https://koparexpress.com/apps/collectes/kuy7i1ik3r"},
 annuel:{prix:"6 000 FCFA",montant:6000,lien:"https://koparexpress.com/apps/collectes/kuy7i1ik3r"}
@@ -327,7 +327,9 @@ function td(t){return t&&t.toDate?t.toDate():null}
 function ts(){return firebase.firestore.FieldValue.serverTimestamp()}
 function grace(){var G=PAY.grace,c=user&&user.metadata&&user.metadata.creationTime?new Date(user.metadata.creationTime):null,j=new Date(G.jusqu);return(c&&c.getTime()<new Date(G.avant).getTime()&&j.getTime()>Date.now())?j:null}
 function essai(){var c=user&&user.metadata&&user.metadata.creationTime?new Date(user.metadata.creationTime):null;if(!c)return null;var f=new Date(c.getTime()+PAY.essai*864e5);return f.getTime()>Date.now()?f:null}
-function libre(){var f=essai(),gd=grace();if(gd&&(!f||gd>f)){pill(null,"Période gratuite jusqu’au "+fd(gd));return true}if(f){var j=Math.ceil((f.getTime()-Date.now())/864e5);pill(null,"Essai gratuit : "+j+" jour(s) restant(s). Touchez ici pour entrer un code.");return true}return false}
+function carte(t){var c=g("db_ab"),nw=g("db_nw");if(!t){if(c)c.remove();return}if(!c){if(!nw)return;c=el("div");c.id="db_ab";c.style.cssText="margin:12px 16px;padding:12px 14px;border-radius:12px;background:#1f3a5f;color:#fff;font-weight:600;font-size:14px;text-align:center;cursor:pointer";nw.parentNode.insertBefore(c,nw)}c.textContent=t;c.style.background=t.indexOf("Mode démo")===0?"#c62828":"#1f3a5f";c.onclick=function(){if(!isAdmin())ouvrir()}}
+function bienvenue(){var k="sw_bv_"+user.uid;if(ck(k)||g("bvn"))return;ck(k,"1");var o=el("div");o.id="bvn";o.style.cssText="position:fixed;inset:0;z-index:2995;background:rgba(5,15,30,.65);display:flex;align-items:center;justify-content:center;padding:20px";var b=el("div");b.style.cssText="max-width:360px;background:#fff;color:#14213d;border-radius:16px;padding:22px;text-align:center;font:15px/1.5 system-ui,sans-serif";b.appendChild(el("h2",null,"Bienvenue sur Sama classe !"));b.appendChild(el("p",null,"Vous avez "+PAY.essai+" jours d’essai gratuit pour découvrir l’application."));var x=el("button","pw-go","Commencer");x.type="button";x.onclick=function(){o.remove()};b.appendChild(x);o.appendChild(b);document.body.appendChild(o)}
+function libre(){var f=essai(),gd=grace();if(gd&&(!f||gd>f)){var n=Math.ceil((gd.getTime()-Date.now())/864e5),m="Mode démo. Période gratuite : "+n+" jour(s) restant(s), jusqu’au "+fd(gd);pill(null,m,true);carte(m);return true}if(f){var j=Math.ceil((f.getTime()-Date.now())/864e5);var t="Mode démo. Essai gratuit de "+PAY.essai+" jours : "+j+" restant(s). Touchez ici pour entrer un code.";pill(null,t,true);carte(t);bienvenue();return true}return false}
 function ouvrir(){manuel=true;g("pw_x").style.display="block";show(true);view("gerer")}
 function fermer(){manuel=false;g("pw_x").style.display="none";show(false)}
 function addSubBtn(){if(g("subb"))return;var lo=g("lo");if(!lo)return;var b=el("button",null,"🔑 Abonnement / code");b.id="subb";b.type="button";b.style.cssText="margin-top:auto;font:inherit;font-weight:600;text-align:left;border:0;background:transparent;color:var(--tfg);border-radius:12px;padding:14px 12px;cursor:pointer";lo.style.marginTop="0";lo.parentNode.insertBefore(b,lo);b.onclick=ouvrir}
@@ -339,8 +341,8 @@ function getDb(){if(db)return Promise.resolve(db);return(firebase.firestore?Prom
 function show(on){g("pw").style.display=on?"block":"none"}
 function msg(id,t,ok){var m=g(id);m.textContent=t||"";m.className="pw-er"+(ok?" ok":"")}
 function addDur(b,p){var d=new Date(b.getTime());if(p==="annuel")d.setFullYear(d.getFullYear()+1);else d.setMonth(d.getMonth()+(p==="mensuel"?1:3));return d}
-function pill(fin,t){var p=g("pwp"),s=t;if(!s&&fin){var j=Math.ceil((fin.getTime()-Date.now())/864e5);if(j>7){p.style.display="none";return}s="Abonnement : "+j+" jour(s) restant(s) (fin le "+fd(fin)+")"}if(!s){p.style.display="none";return}p.textContent=s;p.style.display="block"}
-g("pwp").onclick=function(){this.style.display="none";if(user&&!isAdmin())ouvrir()};
+function pill(fin,t,fixe){var p=g("pwp"),s=t;p.dataset.fixe=fixe?"1":"";document.body.style.paddingBottom=fixe?"150px":"";if(!s&&fin){var j=Math.ceil((fin.getTime()-Date.now())/864e5);if(j>7){p.style.display="none";return}s="Abonnement : "+j+" jour(s) restant(s) (fin le "+fd(fin)+")"}if(!s){p.style.display="none";return}p.textContent=s;p.style.background=s.indexOf("Mode démo")===0?"#c62828":"";p.style.display="block"}
+g("pwp").onclick=function(){if(!this.dataset.fixe)this.style.display="none";if(user&&!isAdmin())ouvrir()};
 function setPlan(p){plan=p;g("pw_1").className=p==="mensuel"?"on":"";g("pw_m").className=p==="trimestre"?"on":"";g("pw_a").className=p==="annuel"?"on":"";g("pw_n").textContent="Montant à saisir : "+PAY[p].prix;var l=PAY[p].lien;g("pw_w").href=l.indexOf("REMPLACER")===0?"#":l;var w=PAY.contact,dn=(user&&user.displayName)||"",i=dn.indexOf(" – "),nm=i<0?dn:dn.slice(0,i);g("pw_wa").href=w.indexOf("REMPLACER")===0?"#":"https://wa.me/"+w+"?text="+encodeURIComponent("Bonjour, j’ai payé l’abonnement Sama classe ("+lb(p)+", "+PAY[p].prix+").\nNom : "+nm+"\nE-mail : "+((user&&user.email)||"")+"\nJe joins la preuve de paiement.")}
 g("pw_1").textContent="Mensuel\n"+PAY.mensuel.prix;g("pw_m").textContent="Trimestriel\n"+PAY.trimestre.prix;g("pw_a").textContent="Annuel\n"+PAY.annuel.prix;
 g("pw_1").onclick=function(){setPlan("mensuel")};g("pw_m").onclick=function(){setPlan("trimestre")};g("pw_a").onclick=function(){setPlan("annuel")};
@@ -356,9 +358,9 @@ function view(k,fin){var pay=k!=="loading";g("pw_code").style.display=pay?"block
 function check(){
 var id=++seq,b=g("adb");
 if(b&&!isAdmin())b.remove();
-manuel=false;g("pw_x").style.display="none";
+manuel=false;g("pw_x").style.display="none";carte(null);
 if(!user){var sb=g("subb");if(sb)sb.remove();show(false);pill(null);return}
-if(isAdmin()){window.__veutCode=false;var s0=g("subb");if(s0)s0.remove();show(false);addAdminBtn();return}
+if(isAdmin()){window.__veutCode=false;var s0=g("subb");if(s0)s0.remove();show(false);addAdminBtn();carte("Vue administrateur. Les utilisateurs voient ici leur période gratuite (jusqu’au "+fd(new Date(PAY.grace.jusqu))+") ou leur essai de "+PAY.essai+" jours.");return}
 addSubBtn();
 show(true);view("loading");
 getDb().then(function(d){return d.collection("abonnements").doc(user.uid).get()}).then(function(sn){
@@ -2570,4 +2572,28 @@ document.addEventListener("click",function(){later(250)},true);
 new MutationObserver(function(){later(400)}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<style id="fix-menu">
+/* Menu : couleurs fixes, lisibles sur téléphone et ordinateur, en mode clair ou sombre */
+#dr{background:#f4f7fb !important;color:#0f2a4d !important}
+#dr .tb,#dr #uh,#dr #subb,#dr #adb{background:#ffffff !important;color:#0f2a4d !important;border:1px solid #dbe3ef !important;opacity:1 !important}
+#dr #uh *{color:#0f2a4d !important}
+#dr .tb.on{background:#0f2a4d !important;color:#ffffff !important}
+#dr .tb.on *{color:#ffffff !important}
+#dr .dh{background:#0f2a4d !important;color:#ffffff !important}
+#dr #lo{background:#0f2a4d !important;color:#ffffff !important}
+@media (min-width:900px){
+ #dr{background:#0c1f3a !important;color:#ffffff !important}
+ #dr .tb,#dr #uh,#dr #subb,#dr #adb{background:#16325c !important;color:#ffffff !important;border-color:#2a5390 !important}
+ #dr #uh *{color:#ffffff !important}
+ #dr .tb.on,#dr .dh,#dr #lo{background:#2b7bd6 !important;color:#ffffff !important}
+}
+/* Lisibilité des autres écrans */
+@media (min-width:900px){#pm .pane th,#pm th,.pane#pm th{background:#1d3f72 !important;color:#ffffff !important}
+ #db .sp_t{color:#ffffff !important}
+ #fi #fi_prev,#fi #fi_prev *{color:#111111 !important}
+ #fi #fi_prev th{background:#e8eef7 !important}}
+@media (prefers-color-scheme:dark){#db .sp_t{color:#ffffff !important}}
+@media (max-width:899px) and (prefers-color-scheme:dark){#app button.on,#ca button.on,#ca button.pri,#fx_tabs button.on{color:#0b0f16 !important}}
+#dm .dm_notice,#dm .dm_notice *{color:#5c3b00 !important;background-color:#fff3cd !important}
+</style>
 </body></html>
